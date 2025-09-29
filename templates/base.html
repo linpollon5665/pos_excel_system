@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}POS 辦公室進銷存POS系統{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+
+      <!-- 左側 Logo -->
+      <a class="navbar-brand" href="{{ url_for('main.index') }}">
+        2025 進銷存 Excel系統
+      </a>
+
+      <!-- 跑馬燈 (手機版顯示在 Logo 下方) -->
+      <div class="w-100 d-lg-none mt-2">
+        <div class="marquee-container">
+          <div class="marquee-wrapper" style="width: 100%; overflow: hidden;">
+            <div class="marquee-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 漢堡按鈕（手機版顯示） -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+              aria-controls="navbarContent" aria-expanded="false" aria-label="切換選單">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- 收合內容 -->
+      <div class="collapse navbar-collapse" id="navbarContent">
+
+        <!-- 中間跑馬燈（桌面版） -->
+        <div class="marquee-container mx-auto d-none d-lg-block">
+          <div class="marquee-wrapper" style="width: 800px; overflow: hidden;">
+            <div class="marquee-content"></div>
+          </div>
+        </div>
+
+        <!-- 右側帳號資訊 -->
+        <ul class="navbar-nav ms-auto">
+          {% if session.get('role') == 'admin' %}
+            <li class="nav-item">
+              <a class="nav-link text-white" href="{{ url_for('main.admin_page') }}">管理頁</a>
+            </li>
+          {% endif %}
+
+          {% if session.get('account') %}
+            <li class="nav-item">
+              <a class="nav-link text-white" href="{{ url_for('users.change_password') }}">更改密碼</a>
+            </li>
+            <li class="nav-item">
+              <span class="nav-link disabled text-white">
+                帳號：{{ session.get('account') }} (權限：{{ session.get('role') }})
+              </span>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-white" href="{{ url_for('auth.logout') }}">登出</a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link text-white" href="{{ url_for('auth.login') }}">登入</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <style>
+    .marquee-container {
+      overflow: hidden;
+      height: 1.6rem;
+      text-align: center;
+    }
+    .marquee-wrapper {
+      white-space: nowrap;
+    }
+    .marquee-content {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 15s linear infinite;
+      color: #fff;
+      font-size: 1rem;
+    }
+    .marquee-container:hover .marquee-content {
+      animation-play-state: paused;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</header>
+
+<main class="container my-5">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-light text-center py-3 border-top mt-5">
+  <p class="mb-0">&copy; 2025 小型企業 進銷存系統
+    <a href="/privacy" class="text-decoration-none">隱私權政策</a> |
+    <a href="/terms" class="text-decoration-none">服務條款</a>
+  </p>
+</footer>
+
+<!-- 共用 Bootstrap Modal -->
+<div class="modal fade" id="flashModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title">訊息</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center" id="flashMessage"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">確定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- 自動彈出 Modal -->
+<script>
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    document.addEventListener("DOMContentLoaded", function () {
+      document.getElementById("flashMessage").innerText = "{{ messages[-1] }}";
+      var modal = new bootstrap.Modal(document.getElementById("flashModal"));
+      modal.show();
+
+      // 當使用者按下「確定」按鈕
+      document.querySelector("#flashModal .btn-primary").addEventListener("click", function () {
+        {% if redirect_to %}
+          window.location.href = "{{ redirect_to }}";
+        {% endif %}
+      });
+
+      loadMarquee(); // 更新跑馬燈
+    });
+  {% endif %}
+{% endwith %}
+</script>
+
+<!-- 跑馬燈自動更新 -->
+<script>
+  function loadMarquee() {
+    fetch("{{ url_for('marquee.get_marquee') }}")
+      .then(res => res.json())
+      .then(data => {
+        const contents = document.querySelectorAll(".marquee-content");
+        contents.forEach(content => {
+          if (data && data.messages && data.messages.length > 0) {
+            content.innerText = data.messages.join("　　");
+          } else {
+            content.innerText = "";
+          }
+        });
+      })
+      .catch(err => console.error("跑馬燈更新失敗", err));
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    loadMarquee(); // 第一次載入
+    setInterval(loadMarquee, 10000); // 每 10 秒更新一次
+  });
+</script>
+</body>
+</html>

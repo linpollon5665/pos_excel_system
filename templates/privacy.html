@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}隱私權政策{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow rounded-4">
+        <div class="card-body p-4">
+          <h2 class="card-title text-primary mb-4 text-center">隱私權政策</h2>
+          <p class="text-muted">本系統重視您的隱私權，並遵循相關法規保護您的個人資料。</p>
+
+          <div class="mt-4">
+            <h5>1. 資料收集</h5>
+            <p>本系統僅收集使用者提供之帳號、姓名、聯絡方式及必要之交易資料，用於系統登入、進銷存管理與帳務處理。</p>
+
+            <h5 class="mt-3">2. 資料使用</h5>
+            <ul>
+              <li>使用者身份驗證與系統操作紀錄</li>
+              <li>進銷存交易紀錄管理</li>
+              <li>內部統計與服務改善</li>
+            </ul>
+
+            <h5 class="mt-3">3. 資料保護</h5>
+            <p>本系統採用安全機制（如存取權限控管）保護使用者資料，並避免未經授權的存取。</p>
+
+            <h5 class="mt-3">4. 資料分享</h5>
+            <p>除法令規定或經使用者同意外，本系統不會將個人資料提供給第三方。</p>
+
+            <h5 class="mt-3">5. 使用者權利</h5>
+            <p>使用者可隨時向管理者申請查詢、更正或刪除其個人資料。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

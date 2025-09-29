@@ -1,0 +1,189 @@
+body {
+    font-family: "Microsoft JhengHei", sans-serif;
+    background-color: #f7f9fb;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #91beeb;
+    color: white;
+    padding: 10px 20px;
+}
+
+nav a {
+    color: white;
+    margin-right: 15px;
+    text-decoration: none;
+}
+
+main {
+    padding: 20px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    background-color: white;
+}
+
+table, th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+}
+
+th {
+    background-color: #005a9e;
+    color: white;
+}
+
+footer {
+    text-align: center;
+    color: #666;
+    margin-top: 20px;
+    padding: 10px;
+}
+
+/* dashboard.html */
+/* 卡片淺色背景自訂（適合 Bootstrap 沒有提供的） */
+/* 進貨管理 (淺藍+藍) */
+
+/* 進貨管理 (淺藍+藍) */
+.card-purchase {
+  background-color: #e6f0fa;
+}
+.card-purchase .card-title {
+  color: #1e6fd9;
+}
+.card-purchase .btn {
+  border-color: #1e6fd9;
+  color: #1e6fd9;
+}
+.card-purchase .btn:hover {
+  background-color: #1e6fd9;
+  color: white;
+}
+
+/* 庫存管理 (淺綠+綠) */
+.card-stock {
+  background-color: #e8f8f0;
+}
+.card-stock .card-title {
+  color: #2aa84f;
+}
+.card-stock .btn {
+  border-color: #2aa84f;
+  color: #2aa84f;
+}
+.card-stock .btn:hover {
+  background-color: #2aa84f;
+  color: white;
+}
+
+/* 銷貨管理 (淺橘+橘) */
+.card-sales {
+  background-color: #fff4e0;
+}
+.card-sales .card-title {
+  color: #ff8c00;
+}
+.card-sales .btn {
+  border-color: #ff8c00;
+  color: #ff8c00;
+}
+.card-sales .btn:hover {
+  background-color: #ff8c00;
+  color: white;
+}
+
+/* 分類管理 (淺粉紅+粉紅) */
+.card-classification {
+  background-color: #fde8f2;
+}
+.card-classification .card-title {
+  color: #e75480;
+}
+.card-classification .btn {
+  border-color: #e75480;
+  color: #e75480;
+}
+.card-classification .btn:hover {
+  background-color: #e75480;
+  color: white;
+}
+
+/* 公司資訊 (淺紫+紫) */
+.card-company {
+  background-color: #f4e6ff;
+}
+.card-company .card-title {
+  color: #7a4fcf;
+}
+.card-company .btn {
+  border-color: #7a4fcf;
+  color: #7a4fcf;
+}
+.card-company .btn:hover {
+  background-color: #7a4fcf;
+  color: white;
+}
+
+/* 第二個分類管理 (淺青+青) */
+.card-classification2 {
+  background-color: #e0f7f9;
+}
+.card-classification2 .card-title {
+  color: #0097a7;
+}
+.card-classification2 .btn {
+  border-color: #0097a7;
+  color: #0097a7;
+}
+.card-classification2 .btn:hover {
+  background-color: #0097a7;
+  color: white;
+}
+
+
+
+/* 卡片美化 */
+.card {
+    border-radius: 1rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+}
+
+/* 卡片標題 */
+.card-title {
+    font-weight: 600;
+}
+
+/* 卡片內的按鈕更柔和 */
+.card .btn {
+    border-radius: 50px;
+    padding: 0.4rem 1.2rem;
+    font-weight: 500;
+}
+
+/* 首頁大標題 */
+h1 {
+    font-weight: bold;
+    color: #333;
+}
+
+/* 歡迎訊息美化 */
+.alert-info {
+    font-size: 1.1rem;
+    background-color: #e0f2ff;
+    border: 1px solid #b6e0fe;
+    color: #0c5460;
+}
+
+/* admin/admin.html */
+.text-chocolate {
+color: #05bdeb !important;
+}

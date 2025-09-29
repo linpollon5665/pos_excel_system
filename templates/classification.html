@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}分類管理{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="text-success mb-3 text-center">分類管理</h2>
+
+    <!-- 搜尋列 -->
+    <form method="get" action="{{ url_for('classification.view') }}" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="keyword" class="form-control" placeholder="輸入分類名稱查詢" value="{{ request.args.get('keyword', '') }}">
+            <button class="btn btn-outline-success" type="submit">查詢</button>
+        </div>
+    </form>
+
+    <!-- 新增分類表單 -->
+    <form method="post" action="{{ url_for('classification.add') }}" class="row g-2 mb-4">
+        <div class="col-md-8">
+            <input type="text" name="分類" class="form-control" placeholder="輸入新分類名稱">
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-success w-100" type="submit">新增分類</button>
+        </div>
+    </form>
+
+    
+
+    <!-- 分類資料表 -->
+    <table class="table table-bordered table-hover bg-white shadow-sm">
+        <thead class="table-success">
+            <tr>
+                <th style="width: 60px;">ID</th>
+                <th>分類名稱</th>
+                <th style="width: 160px;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in categories %}
+        <form method="post" action="{{ url_for('classification.edit', id=row['ID']) }}">
+            <tr>
+            <td class="text-center">{{ loop.index }}</td>
+            <td>
+                <input type="text" name="分類" class="form-control" value="{{ row['分類'] }}">
+            </td>
+            <td>
+                <div class="d-flex">
+                <button type="submit" class="btn btn-outline-primary btn-sm me-2">修改</button>
+                <a href="{{ url_for('classification.delete', id=row['ID']) }}" class="btn btn-outline-danger btn-sm" onclick="return confirm('確定刪除?')">刪除</a>
+                </div>
+            </td>
+            </tr>
+        </form>
+        {% endfor %}
+        </tbody>
+
+    </table>
+</div>
+{% endblock %}

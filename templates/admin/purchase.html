@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}進貨管理{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h2 class="mb-4 text-success text-center">進貨管理</h2>
+
+
+  <!-- 查詢區 卡片 -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <form method="get" class="row g-3 align-items-center">
+        <div class="col-md-4">
+          <input type="text" name="keyword" class="form-control" placeholder="輸入品名或供應商">
+        </div>
+        <div class="col-md-3">
+          <input type="date" name="date" class="form-control">
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-outline-success">查詢</button>
+        </div>
+        <div class="col-md-3 d-grid">
+          <button type="button" class="btn btn-success" data-bs-toggle="collapse" data-bs-target="#addForm" aria-expanded="false" aria-controls="addForm">
+            新增進貨
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 新增進貨表單 卡片 collapse -->
+  <div id="addForm" class="collapse mb-4">
+    <div class="card shadow-sm border-success">
+      <div class="card-header bg-success bg-opacity-10 fw-semibold">新增進貨</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('purchase.add') }}">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <select name="供應商名稱" class="form-select" required>
+                <option value="">選擇供應商</option>
+                {% for supplier in suppliers %}
+                  <option value="{{ supplier }}">{{ supplier }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select name="分類" class="form-select" required>
+                <option value="">選擇分類</option>
+                {% for cat in categories %}
+                  <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <input type="text" name="品名" class="form-control" placeholder="品名" required>
+            </div>
+            <div class="col-md-2">
+              <input type="number" 
+                  name="數量" 
+                  step="1" 
+                  min="1" 
+                  class="form-control" 
+                  placeholder="數量" 
+                  required 
+                  oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-2">
+              <input type="text" name="單位" class="form-control" placeholder="單位" required>
+            </div>
+            <div class="col-md-3 mt-3">
+              <input type="number" 
+                  name="單價" 
+                  step="0.01" 
+                  min="0" 
+                  class="form-control" 
+                  placeholder="單價" 
+                  required 
+                  oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+            </div>
+            <div class="col-md-6 mt-3">
+              <input type="text" name="備註" class="form-control" placeholder="備註（可留空）">
+            </div>
+            <div class="col-md-3 mt-3 d-grid">
+              <button type="submit" class="btn btn-primary">確認新增</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編輯進貨表單 卡片 隱藏 -->
+  <div id="editForm" class="card shadow-sm mb-4 border-primary" style="display:none; animation: fadeInCard 0.4s ease;">
+    <div class="card-header bg-primary bg-opacity-10 fw-semibold">編輯進貨紀錄</div>
+    <div class="card-body">
+      <form id="editPurchaseForm" method="post">
+        <input type="hidden" name="id" id="edit-id" />
+        <div class="row g-3">
+          <div class="col-md-4">
+            <select name="供應商名稱" id="edit-supplier" class="form-select" required>
+              <option value="">選擇供應商</option>
+              {% for supplier in suppliers %}
+                <option value="{{ supplier }}">{{ supplier }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select name="分類" id="edit-category" class="form-select" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <input type="text" name="品名" id="edit-name" class="form-control" placeholder="品名" required>
+          </div>
+          <div class="col-md-2">
+            <input type="number" name="數量" id="edit-qty" step="1" class="form-control" placeholder="數量" required>
+          </div>
+          <div class="col-md-2">
+            <input type="text" name="單位" id="edit-unit" class="form-control" placeholder="單位" required>
+          </div>
+          <div class="col-md-3">
+            <input type="number" name="單價" id="edit-price" step="0.01" class="form-control" placeholder="單價" required>
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="備註" id="edit-note" class="form-control" placeholder="備註（可留空）">
+          </div>
+          <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary">確認修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 進貨紀錄表格 卡片 -->
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-bordered table-hover mb-0">
+        <thead class="table-light text-center align-middle">
+          <tr>
+            <th>ID</th>
+            <th>日期時間</th>
+            <th>供應商名稱</th>
+            <th>分類</th>
+            <th>品名</th>
+            <th>數量</th>
+            <th>單價</th>
+            <th>單位</th>
+            <th>總價</th>
+            <th>備註</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody class="text-center align-middle">
+          {% for item in purchases %}
+          <tr>
+            <td class="text-center">{{ item.ID }}</td>
+            <td>{{ item.日期時間 }}</td>
+            <td>{{ item.供應商名稱 }}</td>
+            <td>{{ item.分類 or '' }}</td>
+            <td>{{ item.品名 }}</td>
+            <td class="text-center">{{ item.數量 }}</td>
+            <td class="text-center">{{ item.單價 }}</td>
+            <td>{{ item.單位 }}</td>
+            <td class="text-center">{{ item.總價 }}</td>
+            <td>{{ item.備註 or '' }}</td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-outline-primary btn-edit"
+                data-id="{{ item.ID }}"
+                data-supplier="{{ item.供應商名稱 }}"
+                data-category="{{ item.分類 }}"
+                data-name="{{ item.品名 }}"
+                data-qty="{{ item.數量 }}"
+                data-unit="{{ item.單位 }}"
+                data-price="{{ item.單價 }}"
+                data-note="{{ item.備註 or '' }}">編輯</button>
+
+              <form method="post" action="{{ url_for('purchase.delete', delete_id=item.ID) }}" style="display:inline-block;" onsubmit="return confirm('確定刪除？')">
+                <button type="submit" class="btn btn-sm btn-outline-danger">刪除</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes fadeInCard {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+</style>
+
+<script>
+  document.querySelectorAll('.btn-edit').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const editForm = document.getElementById('editForm');
+      editForm.style.display = 'block';
+      editForm.style.animation = 'fadeInCard 0.4s ease';
+
+      document.getElementById('edit-id').value = btn.dataset.id;
+      document.getElementById('edit-supplier').value = btn.dataset.supplier;
+      document.getElementById('edit-name').value = btn.dataset.name;
+      document.getElementById('edit-qty').value = btn.dataset.qty;
+      document.getElementById('edit-unit').value = btn.dataset.unit;
+      document.getElementById('edit-price').value = btn.dataset.price;
+      document.getElementById('edit-note').value = btn.dataset.note;
+
+      document.getElementById('editPurchaseForm').action = '/purchase/edit/' + btn.dataset.id;
+      editForm.scrollIntoView({behavior: 'smooth'});
+    });
+  });
+</script>
+{% endblock %}

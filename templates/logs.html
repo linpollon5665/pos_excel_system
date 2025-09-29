@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}操作紀錄查詢{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4 text-primary">操作紀錄查詢</h2>
+
+    <!-- 查詢條件表單 -->
+    <form method="GET" action="{{ url_for('logs.view_logs') }}" class="mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-2">
+                <input type="text" name="account" class="form-control" placeholder="搜尋帳號" value="{{ request.args.get('account', '') }}">
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="name" class="form-control" placeholder="搜尋姓名" value="{{ request.args.get('name', '') }}">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="action" class="form-control" placeholder="搜尋操作內容" value="{{ request.args.get('action', '') }}">
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="start_date" class="form-control" value="{{ request.args.get('start_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                <input type="date" name="end_date" class="form-control" value="{{ request.args.get('end_date', '') }}">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">查詢</button>
+    </form>
+
+    <!-- 紀錄列表 -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-primary">
+                <tr>
+                    <th class="text-center">ID</th>
+                    <th class="text-center">日期時間</th>
+                    <th class="text-center">帳號</th>
+                    <th class="text-center">姓名</th>
+                    <th class="text-center">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if logs %}
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log['ID'] }}</td>
+                        <td>{{ log['日期時間'] }}</td>
+                        <td>{{ log['帳號'] }}</td>
+                        <td>{{ log['姓名'] }}</td>
+                        <td>{{ log['操作'] }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="5" class="text-center">無符合條件的操作紀錄</td></tr>
+                {% endif %}
+            </tbody>
+
+        </table>
+    </div>
+</div>
+{% endblock %}

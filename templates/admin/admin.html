@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}管理者專區{% endblock %}
+
+{% block head_extra %}
+<style>
+  /* 自訂紫色標題 */
+  .text-purple {
+    color: #8e24aa !important;
+  }
+
+  /* 卡片共用樣式 */
+  .custom-card {
+    border-radius: 0.8rem;
+    max-height: 230px;
+    padding: 1rem !important;
+  }
+
+  /* 卡片標題 */
+  .custom-card-title {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* 卡片描述文字 */
+  .custom-card-text {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  /* 連結按鈕調整大小 */
+  .custom-btn {
+    padding: 0.3rem 1.2rem;
+    border-radius: 50rem;
+  }
+
+  .text-purple { color: #8e24aa !important; }
+  .custom-card { border-radius: 0.8rem; max-height: 230px; padding: 1rem !important; }
+  .custom-card-title { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .custom-card-text { font-size: 0.9rem; margin-bottom: 1rem; }
+  .custom-btn { padding: 0.3rem 1.2rem; border-radius: 50rem; }
+
+  /* 🔥 跳動動畫 */
+  @keyframes cardBounce {
+    0%   { transform: translateY(0); }
+    30%  { transform: translateY(-40px); } /* 跳高一點 */
+    60%  { transform: translateY(4px); }   /* 回落 */
+    100% { transform: translateY(0); }
+  }
+
+  .custom-card:hover {
+    animation: cardBounce 0.8s ease; /* 動畫時間與速度 */
+    cursor: pointer;
+  }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5 d-flex flex-column align-items-center">
+  <h2 class="mb-4 text-primary text-center">管理者專區</h2>
+
+  <div class="row justify-content-center g-3" style="max-width: 900px; width: 100%;">
+
+    <!-- 卡片 1：使用者管理 -->
+    <div class="col-12 col-md-6">
+      <div class="card shadow-lg border-0 h-100 custom-card" style="background-color: #e3f2fd;">
+        <div class="card-body d-flex flex-column justify-content-center align-items-center p-3">
+          <h5 class="card-title custom-card-title text-primary">使用者管理</h5>
+          <p class="card-text text-muted text-center custom-card-text">管理系統中所有使用者帳號與權限</p>
+          <a href="{{ url_for('users.manage_users') }}" class="btn btn-outline-primary shadow-sm custom-btn">前往管理</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 卡片 2：操作紀錄 -->
+    <div class="col-12 col-md-6">
+      <div class="card shadow-lg border-0 h-100 custom-card" style="background-color: #f1f8e9;">
+        <div class="card-body d-flex flex-column justify-content-center align-items-center p-3">
+          <h5 class="card-title custom-card-title text-success">操作紀錄</h5>
+          <p class="card-text text-muted text-center custom-card-text">查看系統中所有操作紀錄與日誌</p>
+          <a href="{{ url_for('logs.view_logs') }}" class="btn btn-outline-success shadow-sm custom-btn">前往查看</a>
+        </div>
+      </div>
+    </div>
+    <!-- 卡片 3：客戶管理 -->
+    <div class="col-12 col-md-6">
+      <div class="card shadow-lg border-0 h-100 custom-card" style="background-color: #e1bee7;">
+        <div class="card-body d-flex flex-column justify-content-center align-items-center p-3">
+          <h5 class="card-title custom-card-title text-purple">客戶管理</h5>
+          <p class="card-text text-muted text-center custom-card-text">客戶資料新增編輯刪除</p>
+          <a href="{{ url_for('manufacturer_info.view') }}" class="btn btn-outline-secondary shadow-sm custom-btn">前往查看</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 卡片 4：供應商管理 -->
+    <div class="col-12 col-md-6">
+      <div class="card shadow-lg border-0 h-100 custom-card" style="background-color: #f8bbd0;">
+        <div class="card-body d-flex flex-column justify-content-center align-items-center p-3">
+          <h5 class="card-title custom-card-title text-danger">供應商管理</h5>
+          <p class="card-text text-muted text-center custom-card-text">供應商資料新增編輯刪除</p>
+          <a href="{{ url_for('supplier.view') }}" class="btn btn-outline-danger shadow-sm custom-btn">前往查看</a>
+        </div>
+      </div>
+    </div>
+    <!-- 卡片 5：進貨管理 #fff9c4-->
+    <div class="col-12 col-md-6">
+      <div class="card shadow-lg border-0 h-100 custom-card" style="background-color: #faf5cc;">
+        <div class="card-body d-flex flex-column justify-content-center align-items-center p-3">
+          <h5 class="card-title custom-card-title text-warning">公司資訊</h5>
+          <p class="card-text text-muted text-center custom-card-text">維護公司基本資料，供銷貨單使用。</p>
+          <a href="{{ url_for('company_info.view') }}" class="btn btn-outline-warning shadow-sm custom-btn">前往查看</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 卡片 6：庫存管理 #ffe0b2-->
+    <div class="col-12 col-md-6">
+      <div class="card shadow-lg border-0 h-100 custom-card" style="background-color: #f7e0be;">
+        <div class="card-body d-flex flex-column justify-content-center align-items-center p-3">
+          <h5 class="card-title custom-card-title text-chocolate">帳務與報表</h5>
+          <p class="card-text text-muted text-center custom-card-text">查看進出貨毛利、報表</p>
+          <a href="{{ url_for('report.view') }}" class="btn btn-outline-info shadow-sm custom-btn">前往查看</a>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+{% endblock %}

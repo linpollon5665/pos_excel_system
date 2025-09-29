@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}庫存管理{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="mb-4 text-primary text-center">庫存管理</h2>
+
+  <!-- 查詢 + 新增按鈕包卡片 -->
+  <div class="card shadow-sm mb-4 p-3 border-primary">
+    <form method="get" class="d-flex gap-3 flex-wrap align-items-center">
+      <input type="text" name="keyword" placeholder="輸入品名關鍵字" value="{{ keyword }}" class="form-control flex-grow-1" style="min-width: 200px;">
+      <button type="submit" class="btn btn-primary px-4 shadow-sm" style="transition: box-shadow 0.3s ease;">
+        查詢
+      </button>
+      <button type="button" class="btn btn-success px-4 shadow-sm" style="transition: box-shadow 0.3s ease;" data-bs-toggle="collapse" data-bs-target="#addCard" aria-expanded="false" aria-controls="addCard">
+        新增庫存
+      </button>
+    </form>
+
+    <!-- 新增表單卡片（Collapse動畫） -->
+    <div class="collapse mt-3" id="addCard">
+      <div class="card card-body shadow-sm border-success animate__animated animate__fadeIn">
+        <form method="post" action="{{ url_for('stock.add') }}" class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label">品名</label>
+            <input type="text" name="品名" class="form-control" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">分類</label>
+            <select name="分類" class="form-select" required>
+              <option value="">請選擇分類</option>
+              {% for c in categories %}
+                <option value="{{ c }}">{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">單位</label>
+            <input type="text" name="單位" class="form-control" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">單價</label>
+            <input type="number" name="單價" step="0.01" min="0" class="form-control" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">數量</label>
+            <input type="number" name="數量" step="1" min="0" class="form-control" required>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label">備註</label>
+            <input type="text" name="備註" class="form-control">
+          </div>
+          <div class="col-md-12 text-end">
+            <button type="submit" class="btn btn-success px-5 shadow-sm" style="transition: box-shadow 0.3s ease;">
+              確認新增
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 表格卡片 -->
+<div class="card shadow-sm border-primary rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover table-striped align-middle mb-0">
+      <thead class="table-primary text-center">
+        <tr>
+          <th>ID</th>
+          <th>品名</th>
+          <th>分類</th>
+          <th>單位</th>
+          <th>單價</th>
+          <th>數量</th>
+          <th>總價</th>
+          <th>備註</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in stocks %}
+        <tr>
+          <td class="text-center">{{ item.ID }}</td>
+          <td class="text-center">{{ item.品名 }}</td>
+          <td class="text-center">{{ item.分類 }}</td>
+          <td class="text-center">{{ item.單位 }}</td>
+          <td class="text-end">{{ item.單價 }}</td>
+          <td class="text-end">{{ item.數量 }}</td>
+          <td class="text-end">{{ item.總價 }}</td>
+          <td class="text-center">{{ item.備註 or '' }}</td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-primary btn-edit shadow-sm"
+              style="transition: box-shadow 0.3s ease;"
+              onclick="openModal('{{ item.ID }}','{{ item.品名 }}','{{ item.分類 }}','{{ item.單位 }}','{{ item.單價 }}','{{ item.數量 }}','{{ item.備註 or '' }}')">
+              編輯
+            </button>
+            <a href="{{ url_for('stock.delete', id=item.ID) }}" class="btn btn-sm btn-outline-danger shadow-sm"
+              style="transition: box-shadow 0.3s ease;"
+              onclick="return confirm('確定刪除？')">
+              刪除
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot class="table-light fw-bold text-end">
+        <tr>
+          <td colspan="4" class="text-center">合計</td>
+          <td>{{ stocks | sum(attribute='單價') }}</td>
+          <td>{{ stocks | sum(attribute='數量') }}</td>
+          <td>{{ stocks | sum(attribute='總價') }}</td>
+          <td colspan="2"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+
+  <!-- 編輯 Modal -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" id="stockForm">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title">編輯庫存資料</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" name="ID" id="modalID">
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">品名</label>
+                <input type="text" name="品名" id="modalName" class="form-control" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">分類</label>
+                <select name="分類" id="modalCategory" class="form-select" required>
+                  <option value="">請選擇分類</option>
+                  {% for c in categories %}
+                    <option value="{{ c }}">{{ c }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">單位</label>
+                <input type="text" name="單位" id="modalUnit" class="form-control" required>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">單價</label>
+                <input type="number" name="單價" id="modalPrice" step="0.01" min="0" class="form-control" required>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">數量</label>
+                <input type="number" name="數量" id="modalQty" step="1" min="0" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">備註</label>
+                <input type="text" name="備註" id="modalNote" class="form-control">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary px-4 shadow-sm" style="transition: box-shadow 0.3s ease;">儲存</button>
+            <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">取消</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal(id='', name='', category='', unit='', price='', qty='', note='') {
+  document.getElementById('modalID').value = id;
+  document.getElementById('modalName').value = name;
+  document.getElementById('modalCategory').value = category;
+  document.getElementById('modalUnit').value = unit;
+  document.getElementById('modalPrice').value = price;
+  document.getElementById('modalQty').value = qty;
+  document.getElementById('modalNote').value = note;
+
+  if (id) {
+    document.getElementById('stockForm').action = '/stock/edit/' + id;
+  } else {
+    document.getElementById('stockForm').action = '/stock/add';
+  }
+
+  let modal = new bootstrap.Modal(document.getElementById('editModal'));
+  modal.show();
+}
+</script>
+{% endblock %}

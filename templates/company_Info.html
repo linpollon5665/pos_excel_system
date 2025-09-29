@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}公司資訊{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="text-primary mb-4 text-center">公司資訊管理</h2>
+
+  <!-- 查詢區塊 -->
+  <form method="get" class="mb-3">
+    <div class="row g-2">
+      <div class="col-md-6">
+        <input type="text" class="form-control" name="keyword" placeholder="輸入公司名稱或統一編號搜尋" value="{{ keyword }}">
+      </div>
+      <div class="col-md-6 d-flex justify-content-start gap-2">
+        <button class="btn btn-primary"><i class="bi bi-search"></i> 查詢</button>
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#editModal" onclick="openModal()">
+          新增公司
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- 公司資訊表格 -->
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover table-bordered align-middle mb-0">
+        <thead class="table-primary text-center">
+          <tr>
+            <th width="5%">ID</th>
+            <th width="20%">公司名稱</th>
+            <th width="10%">統一編號</th>
+            <th width="12%">電話</th>
+            <th width="12%">傳真(FAX)</th>
+            <th>地址</th>
+            <th width="18%">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in companies %}
+          <tr>
+            <td class="text-center">{{ c.ID }}</td>
+            <td>{{ c.公司名稱 }}</td>
+            <td class="text-center">{{ c.統一編號 }}</td>
+            <td class="text-center">{{ c.電話 }}</td>
+            <td class="text-center">{{ c['傳真(FAX)'] }}</td>
+            <td>{{ c.地址 }}</td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal"
+                        onclick="openModal('{{ c.ID }}','{{ c.公司名稱 }}','{{ c.統一編號 }}','{{ c.電話 }}','{{ c['傳真(FAX)'] }}','{{ c.地址 }}')">
+                  編輯
+                </button>
+                <a href="{{ url_for('company_info.delete', company_id=c.ID) }}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('確定要刪除這筆公司資料嗎？')">
+                  🗑 刪除
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted">尚無公司資料</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <form method="post">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">公司資料編輯</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="ID" id="modalID">
+
+          <div class="mb-3">
+            <label class="form-label">公司名稱 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="公司名稱" id="modalName" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">統一編號</label>
+            <input type="text" class="form-control" name="統一編號" id="modalTax">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">電話</label>
+            <input type="text" class="form-control" name="電話" id="modalPhone">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">傳真(FAX)</label>
+            <input type="text" class="form-control" name="傳真(FAX)" id="modalFax">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">地址</label>
+            <input type="text" class="form-control" name="地址" id="modalAddress">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">儲存</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal(id='', name='', tax='', phone='', fax='', address='') {
+  document.getElementById("modalID").value = id;
+  document.getElementById("modalName").value = name;
+  document.getElementById("modalTax").value = tax;
+  document.getElementById("modalPhone").value = phone;
+  document.getElementById("modalFax").value = fax;
+  document.getElementById("modalAddress").value = address;
+}
+</script>
+{% endblock %}

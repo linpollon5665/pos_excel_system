@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}跑馬燈管理{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+  <form method="POST" id="form-main">
+    <div class="row justify-content-center">
+      <!-- 左卡片 -->
+      <div class="col-md-5 mb-3">
+        <div class="card shadow rounded-4 animate__animated animate__fadeIn">
+          <div class="card-body">
+            <h4 class="card-title text-center mb-3">跑馬燈訊息 1~5</h4>
+            {% for i in range(5) %}
+              <div class="mb-3">
+                <label class="form-label">訊息 {{ i+1 }}</label>
+                <input type="text"
+                       name="msg{{ i+1 }}"
+                       value="{{ messages[i] if i < messages|length else '' }}"
+                       class="form-control rounded-pill">
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- 右卡片 -->
+      <div class="col-md-5 mb-3">
+        <div class="card shadow rounded-4 animate__animated animate__fadeIn">
+          <div class="card-body">
+            <h4 class="card-title text-center mb-3">跑馬燈訊息 6~10</h4>
+            {% for i in range(5,10) %}
+              <div class="mb-3">
+                <label class="form-label">訊息 {{ i+1 }}</label>
+                <input type="text"
+                       name="msg{{ i+1 }}"
+                       value="{{ messages[i] if i < messages|length else '' }}"
+                       class="form-control rounded-pill">
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 儲存按鈕置中 -->
+    <div class="row justify-content-center mt-3">
+      <div class="col-md-4 d-grid">
+        <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow">
+          儲存訊息
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Toast 容器 -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+  <div id="liveToast" class="toast align-items-center text-bg-success border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">
+        {% with msgs = get_flashed_messages() %}
+          {% if msgs %}
+            {{ msgs[0] }}
+          {% endif %}
+        {% endwith %}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- 動畫 CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs %}
+      const toastEl = document.getElementById("liveToast");
+      const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+      toast.show();
+    {% endif %}
+  {% endwith %}
+});
+</script>
+{% endblock %}

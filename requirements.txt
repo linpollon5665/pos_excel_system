@@ -1,0 +1,6 @@
+Flask
+pandas
+openpyxl
+werkzeug
+bcrypt
+xhtml2pdf

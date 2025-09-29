@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}首頁{% endblock %}
+
+{% block content %}
+{% if session.get('account') and session.get('role') %}
+  <div class="alert alert-info rounded-pill px-4 py-2">
+    姓名：{{ session.get('name') }}　帳號：{{ session.get('account') }}　權限：{{ session.get('role') }}
+  </div>
+{% endif %}
+
+<p class="mb-3">請選擇功能：</p>
+
+<div class="row">
+  <!-- 進貨管理卡片 -->
+  <!-- 進貨管理 -->
+<div class="col-md-6 mb-4">
+  <div class="card card-purchase shadow-sm h-100">
+    <div class="card-body">
+      <h5 class="card-title">進貨管理</h5>
+      <p class="card-text">新增、查詢、修改或刪除進貨資料。</p>
+      <a href="{{ url_for('purchase.view') }}" class="btn btn-outline-primary">進入</a>
+    </div>
+  </div>
+</div>
+
+<!-- 庫存管理 -->
+<div class="col-md-6 mb-4">
+  <div class="card card-stock shadow-sm h-100">
+    <div class="card-body">
+      <h5 class="card-title">庫存管理</h5>
+      <p class="card-text">查看目前庫存狀況並更新資料。</p>
+      <a href="{{ url_for('stock.view') }}" class="btn btn-outline-success">進入</a>
+    </div>
+  </div>
+</div>
+
+<!-- 銷貨管理 -->
+<div class="col-md-6 mb-4">
+  <div class="card card-sales shadow-sm h-100">
+    <div class="card-body">
+      <h5 class="card-title">銷貨管理</h5>
+      <p class="card-text">記錄銷售資料並查詢銷售紀錄。</p>
+      <a href="{{ url_for('sales.view') }}" class="btn btn-outline-warning">進入</a>
+    </div>
+  </div>
+</div>
+
+<!-- 分類管理 -->
+<div class="col-md-6 mb-4">
+  <div class="card card-classification shadow-sm h-100">
+    <div class="card-body">
+      <h5 class="card-title">分類管理</h5>
+      <p class="card-text">編輯商品分類，供庫存與銷售使用。</p>
+      <a href="{{ url_for('classification.view') }}" class="btn btn-outline-secondary">進入</a>
+    </div>
+  </div>
+</div>
+
+<!-- 公司資訊 -->
+<div class="col-md-6 mb-4">
+  <div class="card card-company shadow-sm h-100">
+    <div class="card-body">
+      <h5 class="card-title">系統維護</h5>
+      <p class="card-text">維護公司各項表單資料。</p>
+      <a href="{{ url_for('systemback.view') }}" class="btn btn-outline-warning">進入</a>
+    </div>
+  </div>
+</div>
+
+<!-- 第二個分類管理 -->
+<div class="col-md-6 mb-4">
+  <div class="card card-classification2 shadow-sm h-100">
+    <div class="card-body">
+      <h5 class="card-title">跑馬燈訊息管理</h5>
+      <p class="card-text">提供給使用者及時訊息。</p>
+      <a href="{{ url_for('marquee.view') }}" class="btn btn-outline-secondary">進入</a>
+    </div>
+  </div>
+</div>
+
+</div>
+{% endblock %}

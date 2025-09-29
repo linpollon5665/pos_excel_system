@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}供應商管理{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="text-primary mb-4 text-center">供應商管理</h2>
+
+  <!-- 搜尋列 -->
+  <form method="get" class="mb-3">
+    <div class="row g-2">
+      <div class="col-md-6">
+        <input type="text" name="keyword" placeholder="🔍 輸入供應商名稱或統一編號搜尋" 
+               value="{{ keyword }}" class="form-control">
+      </div>
+      <div class="col-md-6 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">查詢</button>
+        <button type="button" class="btn btn-success" onclick="openModal()">新增供應商</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- 供應商資料表 -->
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover table-bordered align-middle mb-0">
+        <thead class="table-primary text-center">
+          <tr>
+            <th width="5%">ID</th>
+            <th width="15%">供應商名稱</th>
+            <th width="10%">統一編號</th>
+            <th width="12%">電話</th>
+            <th width="12%">傳真(FAX)</th>
+            <th>地址</th>
+            <th>備註</th>
+            <th width="18%">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in manufacturers %}
+          <tr>
+            <td class="text-center">{{ m.ID }}</td>
+            <td>{{ m.供應商名稱 }}</td>
+            <td class="text-center">{{ m.統一編號 }}</td>
+            <td class="text-center">{{ m.電話 }}</td>
+            <td class="text-center">{{ m["傳真(FAX)"] }}</td>
+            <td>{{ m.地址 }}</td>
+            <td>{{ m.備註 }}</td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-warning btn-sm"
+                  onclick="openModal('{{ m.ID }}','{{ m.供應商名稱 }}','{{ m.統一編號 }}','{{ m.電話 }}','{{ m['傳真(FAX)'] }}','{{ m.地址 }}','{{ m.備註 }}')">
+                  編輯
+                </button>
+                <a href="{{ url_for('supplier.delete', mid=m.ID) }}" 
+                   class="btn btn-danger btn-sm" onclick="return confirm('確定刪除?')">🗑 刪除</a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center text-muted">尚無供應商資料</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">供應商資料</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="ID" id="ID">
+          <div class="mb-2"><label class="form-label">供應商名稱<span class="text-danger">*</span></label><input type="text" name="供應商名稱" id="供應商名稱" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">統一編號</label><input type="text" name="統一編號" id="統一編號" class="form-control"></div>
+          <div class="mb-2"><label class="form-label">電話</label><input type="text" name="電話" id="電話" class="form-control"></div>
+          <div class="mb-2"><label class="form-label">傳真(FAX)</label><input type="text" name="傳真(FAX)" id="傳真" class="form-control"></div>
+          <div class="mb-2"><label class="form-label">地址</label><input type="text" name="地址" id="地址" class="form-control"></div>
+          <div class="mb-2"><label class="form-label">備註</label><textarea name="備註" id="備註" class="form-control"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">儲存</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal(ID='', 名稱='', 統編='', 電話='', 傳真='', 地址='', 備註='') {
+  document.getElementById('ID').value = ID;
+  document.getElementById('供應商名稱').value = 名稱;
+  document.getElementById('統一編號').value = 統編;
+  document.getElementById('電話').value = 電話;
+  document.getElementById('傳真').value = 傳真;
+  document.getElementById('地址').value = 地址;
+  document.getElementById('備註').value = 備註;
+  new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>
+{% endblock %}

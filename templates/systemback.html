@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}系統備份 / 還原{% endblock %}
+
+{% block content %}
+<style>
+.systemback-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.system-card {
+  border-radius: 14px;
+  padding: 1.5rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  box-shadow: 0 6px 18px rgba(13, 110, 253, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.system-card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: 0 18px 40px rgba(13,110,253,0.12), 0 6px 18px rgba(15,23,42,0.06);
+}
+
+.big-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1.25rem;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  min-height: 56px;
+  width: 100%;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.06);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.big-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.9);
+  box-shadow: inset 0 -2px 6px rgba(0,0,0,0.04);
+  font-size: 1.25rem;
+}
+
+.system-card .lead {
+  font-size: 0.98rem;
+  color: #334155;
+}
+
+.helper {
+  font-size: 0.88rem;
+  color: #6b7280;
+  margin-top: .6rem;
+}
+
+.big-btn-danger {
+  background: linear-gradient(90deg,#ff6b6b,#ff3d3d);
+  color: white !important;
+}
+
+.big-btn-success {
+  background: linear-gradient(90deg,#36d399,#10b981);
+  color: white !important;
+}
+
+.form-file input[type=file] {
+  padding: 0.35rem 0.6rem;
+}
+
+.note {
+  font-size: 0.9rem;
+  color: #475569;
+}
+</style>
+
+<div class="container my-4">
+  <h2 class="mb-3 text-primary">系統備份 / 還原</h2>
+
+  <div class="systemback-grid mb-3">
+    <!-- Backup -->
+    <div class="system-card">
+      <div>
+        <h4 class="mb-2">系統備份</h4>
+        <p class="lead mb-3">將整個 <code>/data</code> 資料夾壓縮並下載。建議定期備份以避免資料遺失。</p>
+      </div>
+      <div>
+        <a href="{{ url_for('systemback.backup') }}" class="big-btn big-btn-success">
+          <span class="btn-icon">⬇️</span>
+          <span>立即備份並下載</span>
+        </a>
+        <div class="helper">備份會產生一個 ZIP 檔，下載到本機。</div>
+      </div>
+    </div>
+
+    <!-- Restore -->
+    <div class="system-card">
+      <div>
+        <h4 class="mb-2">系統還原</h4>
+        <p class="lead mb-3">上傳先前備份的 ZIP 檔並還原至 <code>/data</code>（會覆蓋現有資料）。</p>
+      </div>
+      <div>
+        <form action="{{ url_for('systemback.restore') }}" method="post" enctype="multipart/form-data" class="mb-0">
+          <div class="mb-2 form-file">
+            <input type="file" name="file" accept=".zip" class="form-control" required>
+          </div>
+          <button type="submit" class="big-btn big-btn-danger">
+            <span class="btn-icon">⬆️</span>
+            <span>執行還原</span>
+          </button>
+        </form>
+        <div class="helper">還原前請先確認備份檔案來源，建議先備份現有資料。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center note">
+    若你備份還原時出現問題，請回報程式開發人員。
+  </div>
+</div>
+{% endblock %}

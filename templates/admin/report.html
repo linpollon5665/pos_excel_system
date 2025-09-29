@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}報表統計{% endblock %}
+
+{% block content %}
+<style>
+/* 簡單頁面專屬樣式：卡片、表格美化、淡入 */
+.report-card {
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: linear-gradient(180deg,#fff,#f7fbff);
+  box-shadow: 0 8px 24px rgba(7,12,34,0.06);
+  margin-bottom: 1rem;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.report-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(7,12,34,0.08); }
+
+.fade-in { animation: fadeIn 420ms ease both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.table-card {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(7,12,34,0.04);
+}
+
+.table thead th { vertical-align: middle; text-align:center; }
+.table tbody td { vertical-align: middle; text-align:center; }
+
+.summary-badge { font-size: 0.95rem; }
+
+.center { text-align:center; }
+</style>
+
+<div class="container-fluid my-4">
+  <h2 class="mb-3 text-primary center">月報表統計</h2>
+
+  <!-- 年/月 查詢 -->
+  <form method="post" class="row g-2 justify-content-center mb-3">
+    <div class="col-auto">
+      <select name="year" class="form-select">
+        {% for y in range(2020, 2051) %}
+        <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }} 年</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <select name="month" class="form-select">
+        {% for m in months %}
+        <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m }} 月</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary">查詢</button>
+    </div>
+    <div class="col-auto">
+      <a href="{{ url_for('report.export_pdf', year=selected_year, month=selected_month) }}" class="btn btn-danger">匯出 PDF</a>
+    </div>
+  </form>
+  
+
+
+  <!-- 四張概要卡片 -->
+  <div class="row g-3 mb-4 fade-in text-center">
+    {% for title, value, unit, note in [
+        ('庫存筆數', summary.stock_count, '筆', '庫存總價：%.2f' % summary.stock_total),
+        ('銷貨筆數', summary.sales_order_count, '張', '銷貨總額：%.2f' % summary.sales_total),
+        ('毛利', summary.gross_profit, 'NT$', '依品名比對銷貨 - 同年/月 進貨'),
+        ('資料更新', "%04d-%02d"|format(selected_year, selected_month), '月份', '日別統計已更新到月報表檔')
+    ] %}
+    <div class="col-12 col-sm-6 col-md-3">
+      <div class="report-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted">{{ title }}</div>
+            <div class="h4 fw-bold"
+              style="{% if title=='毛利' %}color:{% if value>0 %}blue{% elif value<0 %}red{% else %}black{% endif %};{% endif %}">
+            {{ "%.2f"|format(value) if title=='毛利' else value }}
+          </div>
+          </div>
+          <div class="text-end summary-badge">{{ unit }}</div>
+        </div>
+        <div class="text-muted small mt-2">{{ note }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- 圖表區 -->
+  <div class="card p-3 mb-4">
+    <canvas id="reportChart" height="140"></canvas>
+  </div>
+
+  <!-- 日別統計表 -->
+  <div class="table-card mb-4 fade-in">
+    <div class="p-3 bg-white">
+      <h5 class="mb-3">日別統計（該月有銷貨的日期）</h5>
+      <div class="table-responsive">
+        <table class="table table-striped mb-0 align-middle">
+          <thead class="table-primary">
+            <tr>
+              <th class="text-center">日期</th>
+              <th class="text-center">銷貨筆數</th>
+              <th class="text-center">銷貨加總</th>
+              <th class="text-center">毛利</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if daily_rows %}
+              {% for r in daily_rows %}
+              <tr>
+                <td>{{ r['日期'] }}</td>
+                <td>{{ r['銷貨筆數'] }}</td>
+                <td>{{ "%.2f"|format(r['銷貨加總']) }}</td>
+                <td style="color: {% if r['毛利']>0 %}blue{% elif r['毛利']<0 %}red{% else %}black{% endif %};">
+                  {{ "%.2f"|format(r['毛利']) }}
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="4" class="text-center py-3">本月無銷貨紀錄</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 品項毛利明細表 -->
+  <div class="card p-3 mb-5">
+    <h5>按品項毛利明細</h5>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered">
+        <thead class="table-light">
+          <tr class="text-center">
+            <th>品名</th>
+            <th>銷貨總額</th>
+            <th>進貨總額（同年/月）</th>
+            <th>毛利</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item, v in by_item.items() %}
+          <tr class="text-center">
+            <td class="text-start">{{ item }}</td>
+            <td>{{ "%.2f"|format(v.sales_total) }}</td>
+            <td>{{ "%.2f"|format(v.purchase_total) }}</td>
+            <td style="color: {% if v.profit>0 %}blue{% elif v.profit<0 %}red{% else %}black{% endif %};">{{ "%.2f"|format(v.profit) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels = {{ chart_labels|tojson }};
+const salesData = {{ chart_sales|tojson }};
+const profitData = {{ chart_profits|tojson }};
+const stockData = {{ chart_stock|tojson }};
+
+const ctx = document.getElementById('reportChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: labels,
+    datasets: [
+      {
+        label: '銷貨加總',
+        data: salesData,
+        borderWidth: 2,
+        tension: 0.3,
+        fill: true,
+        borderColor: 'rgba(25, 135, 84, 1)',
+        backgroundColor: 'rgba(25, 135, 84, 0.12)'
+      },
+      {
+        label: '毛利',
+        data: profitData,
+        borderWidth: 2,
+        tension: 0.3,
+        fill: true,
+        borderColor: 'rgba(255, 159, 67, 1)',
+        backgroundColor: 'rgba(255, 159, 67, 0.12)'
+      },
+      {
+        label: '庫存總價（當月快照）',
+        data: stockData,
+        borderWidth: 1,
+        tension: 0.2,
+        fill: false,
+        borderColor: 'rgba(13, 110, 253, 0.8)',
+        borderDash: [6,6]
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+</script>
+{% endblock %}

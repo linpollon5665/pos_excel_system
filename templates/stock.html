@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}庫存查詢{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="mb-4 text-primary text-center">庫存查詢</h2>
+
+  <!-- 查詢表單 -->
+  <div class="card shadow-sm mb-4 p-3 border-primary">
+    <form method="get" class="d-flex gap-3 flex-wrap align-items-center">
+      <input type="text" name="keyword" placeholder="輸入品名關鍵字" value="{{ keyword }}" class="form-control flex-grow-1" style="min-width: 200px;">
+      <button type="submit" class="btn btn-primary px-4 shadow-sm">查詢</button>
+    </form>
+  </div>
+
+  <!-- 表格 -->
+  <div class="card shadow-sm border-primary">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover table-striped align-middle mb-0">
+        <thead class="table-primary text-center">
+          <tr>
+            <th>ID</th>
+            <th>品名</th>
+            <th>分類</th>
+            <th>單位</th>
+            <th>單價</th>
+            <th>數量</th>
+            <th>總價</th>
+            <th>備註</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in stocks %}
+          <tr>
+            <td class="text-center">{{ item.ID }}</td>
+            <td class="text-center">{{ item.品名 }}</td>
+            <td class="text-center">{{ item.分類 }}</td>
+            <td class="text-center">{{ item.單位 }}</td>
+            <td class="text-end">{{ item.單價 }}</td>
+            <td class="text-end">{{ item.數量 }}</td>
+            <td class="text-end">{{ item.總價 }}</td>
+            <td class="text-center">{{ item.備註 or '' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="table-light fw-bold text-end">
+          <tr>
+            <td colspan="5" class="text-center">合計</td>
+            <td>{{ stocks | sum(attribute='數量') }}</td>
+            <td>{{ stocks | sum(attribute='總價') }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
